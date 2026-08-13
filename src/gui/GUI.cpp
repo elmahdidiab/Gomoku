@@ -375,32 +375,42 @@ void GUI::render() {
 // ─── Board ───────────────────────────────────────────────────────────────────
 
 void GUI::drawBoard() {
-    drawRoundedRect(4, 4, BOARD_AREA_SIZE - 8, BOARD_AREA_SIZE - 8, 8, SDL_Color{16, 20, 32, 255});
-    drawRoundedRectOutline(4, 4, BOARD_AREA_SIZE - 8, BOARD_AREA_SIZE - 8, 8, 2, SDL_Color{38, 48, 70, 255});
-    drawRoundedRect(12, 12, BOARD_AREA_SIZE - 24, BOARD_AREA_SIZE - 24, 6, SDL_Color{20, 24, 38, 255});
+    // Outer mahogany wooden frame
+    drawRoundedRect(4, 4, BOARD_AREA_SIZE - 8, BOARD_AREA_SIZE - 8, 12, SDL_Color{50, 28, 14, 255});
+    drawRoundedRectOutline(4, 4, BOARD_AREA_SIZE - 8, BOARD_AREA_SIZE - 8, 12, 3, SDL_Color{30, 16, 8, 255});
 
-    for (int y = 12; y < BOARD_AREA_SIZE - 12; y += 8) {
-        int phase = (y * 2) % 60;
-        int mod = (phase < 30) ? phase : 60 - phase;
-        SDL_SetRenderDrawColor(renderer, 30, 42, 65, (Uint8)(10 + mod / 2));
-        SDL_Rect band = {12, y, BOARD_AREA_SIZE - 24, 8};
+    // Rich warm wooden Goban surface
+    drawRoundedRect(14, 14, BOARD_AREA_SIZE - 28, BOARD_AREA_SIZE - 28, 8, SDL_Color{190, 130, 70, 255});
+
+    // Realistic wood grain horizontal texture bands
+    for (int y = 14; y < BOARD_AREA_SIZE - 14; y += 4) {
+        int phase = (y * 3) % 80;
+        int mod = (phase < 40) ? phase : 80 - phase;
+        SDL_SetRenderDrawColor(renderer, 172 + mod / 4, 114 + mod / 5, 54 + mod / 6, 255);
+        SDL_Rect band = {14, y, BOARD_AREA_SIZE - 28, 4};
         SDL_RenderFillRect(renderer, &band);
     }
 
-    SDL_SetRenderDrawColor(renderer, 80, 95, 125, 180);
+    // Inner board border line
+    drawRoundedRectOutline(BOARD_PADDING - 6, BOARD_PADDING - 6,
+                           (Board::SIZE - 1) * CELL_SIZE + 12, (Board::SIZE - 1) * CELL_SIZE + 12,
+                           4, 2, SDL_Color{45, 24, 10, 230});
+
+    // Grid lines (crisp dark wood grain lines)
+    SDL_SetRenderDrawColor(renderer, 40, 22, 10, 240);
     for (int i = 0; i < Board::SIZE; ++i) {
         int pos = BOARD_PADDING + i * CELL_SIZE;
         SDL_RenderDrawLine(renderer, pos, BOARD_PADDING, pos, BOARD_PADDING + (Board::SIZE - 1) * CELL_SIZE);
         SDL_RenderDrawLine(renderer, BOARD_PADDING, pos, BOARD_PADDING + (Board::SIZE - 1) * CELL_SIZE, pos);
     }
 
+    // Star points (hoshi) - 9 classic Go board dots
     int starCoords[3] = {3, 9, 15};
     for (int r : starCoords) {
         for (int c : starCoords) {
             int cx = BOARD_PADDING + c * CELL_SIZE;
             int cy = BOARD_PADDING + r * CELL_SIZE;
-            drawDisk(cx, cy, 5, SDL_Color{56, 189, 248, 160});
-            drawDisk(cx, cy, 3, SDL_Color{224, 242, 254, 255});
+            drawDisk(cx, cy, 4, SDL_Color{35, 18, 8, 255});
         }
     }
 }
@@ -434,19 +444,18 @@ void GUI::drawLastMoveMarker() {
     float pulse = 0.5f + 0.5f * std::sin(t / 200.0f);
     Uint8 alpha = (Uint8)(180 + 75 * pulse);
 
-    drawRing(cx, cy, 8, 2, SDL_Color{244, 63, 94, alpha});
-    drawDisk(cx, cy, 4, SDL_Color{244, 63, 94, alpha});
+    drawRing(cx, cy, 18, 2, SDL_Color{255, 255, 255, alpha});
+    drawRing(cx, cy, 10, 2, SDL_Color{255, 255, 255, alpha});
 }
 
 // ─── Hint marker ─────────────────────────────────────────────────────────────
 
 void GUI::drawHintMarker() {
     if (hintRunning.load()) {
-        // Draw a spinner / "THINKING" label in top-center of board
         Uint32 t = SDL_GetTicks() - startTicks;
         float pulse = 0.5f + 0.5f * std::sin(t / 150.0f);
         Uint8 alpha = (Uint8)(180 + 75 * pulse);
-        drawTextCentered("THINKING...", BOARD_AREA_SIZE / 2, 14, 1, SDL_Color{56, 189, 248, alpha});
+        drawTextCentered("THINKING...", BOARD_AREA_SIZE / 2, 14, 1, SDL_Color{0, 220, 240, alpha});
         return;
     }
 
@@ -459,17 +468,18 @@ void GUI::drawHintMarker() {
     float pulse = 0.5f + 0.5f * std::sin(t / 200.0f);
     Uint8 alpha = (Uint8)(180 + 75 * pulse);
 
-    drawRing(cx, cy, 18, 3, SDL_Color{16, 185, 129, alpha});
-    drawRing(cx, cy, 10, 2, SDL_Color{52, 211, 153, alpha});
-    drawDisk(cx, cy, 4, SDL_Color{236, 253, 245, 255});
-    drawTextCentered("HINT", cx, cy - 26, 1, SDL_Color{16, 185, 129, 255});
+    // Glowing cyan/teal target rings
+    drawRing(cx, cy, 18, 3, SDL_Color{0, 230, 245, alpha});
+    drawRing(cx, cy, 10, 2, SDL_Color{50, 245, 255, alpha});
+    drawDisk(cx, cy, 4, SDL_Color{220, 255, 255, 255});
+    drawTextCentered("HINT", cx, cy - 26, 1, SDL_Color{0, 230, 245, 255});
 }
 
 // ─── Coordinate labels ──────────────────────────────────────────────────────
 
 void GUI::drawCoordinateLabels() {
     std::string goLetters = "ABCDEFGHJKLMNOPQRST";
-    SDL_Color labelColor = {56, 189, 248, 220};
+    SDL_Color labelColor = {75, 42, 16, 240};
 
     for (int i = 0; i < Board::SIZE; ++i) {
         int cx = BOARD_PADDING + i * CELL_SIZE;
@@ -737,26 +747,32 @@ void GUI::drawRoundedRectOutline(int x, int y, int w, int h, int r, int thicknes
 
 void GUI::drawStone(int centerX, int centerY, int radius, Player player) {
     if (player == Player::BLACK) {
-        drawDisk(centerX + 3, centerY + 3, radius, SDL_Color{10, 12, 18, 120});
-        for (int r = radius; r > 0; --r) {
-            float pct = (float)(radius - r) / radius;
-            int sx = (int)(3.5f * pct);
-            int sy = (int)(3.5f * pct);
-            Uint8 c = 12 + (Uint8)(38.0f * pct);
-            drawDisk(centerX - sx, centerY - sy, r, SDL_Color{c, (Uint8)(c + 2), (Uint8)(c + 8), 255});
-        }
-        drawDisk(centerX - 4, centerY - 5, 3, SDL_Color{245, 158, 11, 200});
-        drawDisk(centerX - 3, centerY - 4, 1, SDL_Color{254, 243, 199, 240});
-    } else if (player == Player::WHITE) {
-        drawDisk(centerX + 3, centerY + 3, radius, SDL_Color{15, 18, 25, 90});
+        // Soft drop shadow
+        drawDisk(centerX + 2, centerY + 3, radius, SDL_Color{15, 10, 5, 130});
+        // 3D polished black stone body with specular gradient
         for (int r = radius; r > 0; --r) {
             float pct = (float)(radius - r) / radius;
             int sx = (int)(4.0f * pct);
             int sy = (int)(4.0f * pct);
-            Uint8 c = 190 + (Uint8)(65.0f * pct);
-            drawDisk(centerX - sx, centerY - sy, r, SDL_Color{c, (Uint8)std::min(255, c + 3), 255, 255});
+            Uint8 c = 18 + (Uint8)(55.0f * pct);
+            drawDisk(centerX - sx, centerY - sy, r, SDL_Color{c, (Uint8)(c + 2), (Uint8)(c + 6), 255});
         }
-        drawDisk(centerX - 5, centerY - 5, 3, SDL_Color{56, 189, 248, 220});
+        // Specular reflection highlight top-left
+        drawDisk(centerX - 5, centerY - 5, 3, SDL_Color{255, 255, 255, 110});
+        drawDisk(centerX - 4, centerY - 4, 1, SDL_Color{255, 255, 255, 180});
+    } else if (player == Player::WHITE) {
+        // Soft drop shadow
+        drawDisk(centerX + 2, centerY + 3, radius, SDL_Color{15, 10, 5, 110});
+        // 3D polished white stone body with specular gradient
+        for (int r = radius; r > 0; --r) {
+            float pct = (float)(radius - r) / radius;
+            int sx = (int)(4.0f * pct);
+            int sy = (int)(4.0f * pct);
+            Uint8 c = 195 + (Uint8)(60.0f * pct);
+            drawDisk(centerX - sx, centerY - sy, r, SDL_Color{c, (Uint8)std::min(255, c + 2), 255, 255});
+        }
+        // Specular reflection highlight top-left
+        drawDisk(centerX - 5, centerY - 5, 3, SDL_Color{255, 255, 255, 210});
         drawDisk(centerX - 4, centerY - 4, 1, SDL_Color{255, 255, 255, 255});
     }
 }
