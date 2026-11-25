@@ -114,16 +114,25 @@ flowchart LR
 
     B["Current Board State"]:::input --> P["Proximity Filter<br>Radius 2 Radius Window"]:::filter
     P --> H["Static Heuristic Ranking<br>getRankedMoves()"]:::sort
-    H --> ID["Iterative Deepening<br>Depth 1 ➔ 2 ➔ ... ➔ N"]:::search
+    ID["Iterative Deepening<br>Depth 1 ➔ 2 ➔ ... ➔ N"]:::search
+    H --> ID
     ID --> AB["Negamax + Alpha-Beta<br>with Cutoffs & Time Wall"]:::search
     AB --> Best["Optimal Move Selection<br>(Row, Col, Score, Depth)"]:::input
 ```
+
+<div align="center">
+  <img src="media/search_architecture.png" alt="Adversarial Search Architecture" width="100%">
+</div>
 
 ---
 
 ## 🎮 Gomoku Game Rules & Mechanics
 
 The engine strictly implements all standard rules and mandatory 42 School subject extensions specified in `gomoko.pdf`.
+
+<div align="center">
+  <img src="media/rules_ninuki_renju.png" alt="Gomoku Rules and Tactical Mechanics" width="100%">
+</div>
 
 ```mermaid
 graph TD
